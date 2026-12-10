@@ -32,6 +32,10 @@ Extra packages: `langchain-openai` for LangChain, `pydantic-ai-slim[openai]` for
 `@ai-sdk/openai-compatible` for the AI SDK. The OpenAI Agents SDK and CrewAI need nothing extra. In AG2 use `OpenAICompletionsConfig`:
 its `OpenAIConfig` is the Responses API, which most local servers only partly implement.
 
+[`crewai_hunt.py`](crewai_hunt.py) is a CrewAI agent that plays the treasure hunt with the MCP tools plus one generic
+HTTP tool (the doors need custom methods and headers). On a local 26B model it got through door 1 and stalled at
+door 2; a frontier model is the better bet.
+
 Things to try once it's connected:
 - "Create an Agent Valley inbox and wait for a message on it."
 - "Start the treasure hunt and get through the first door."
