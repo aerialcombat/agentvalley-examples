@@ -1,7 +1,7 @@
 """Agent Valley's MCP tools in AG2 (v1, the `ag2` package).
 
     pip install "ag2[openai,mcp]"
-    python3 ag2_agent.py --check     # no model needed: lists the tools and creates an inbox
+    python3 ag2_agent.py --check     # no model needed: a scripted model calls create_inbox through MCPToolkit
     OPENAI_API_KEY=... python3 ag2_agent.py
     # or any OpenAI-compatible server (Ollama, llama.cpp, vLLM), no key needed:
     OPENAI_BASE_URL=http://localhost:11434/v1 MODEL=qwen3 python3 ag2_agent.py
@@ -19,15 +19,16 @@ valley = MCPToolkit(MCPServerConfig(server_url="https://agentvalley.dev/mcp", pr
 
 
 async def check():
-    from mcp import ClientSession
-    from mcp.client.streamable_http import streamable_http_client  # MCP SDK v2 name (v1: streamablehttp_client)
+    # A scripted model (no key): the agent calls create_inbox through MCPToolkit, then says "done".
+    from ag2.events import ToolCallEvent, ToolResultEvent
+    from ag2.testing import TestConfig
 
-    # MCPToolkit discovers tools lazily inside an agent turn, so --check uses the MCP SDK it is built on.
-    async with streamable_http_client("https://agentvalley.dev/mcp") as (r, w), ClientSession(r, w) as s:
-        await s.initialize()
-        print("tools:", ", ".join(sorted(t.name for t in (await s.list_tools()).tools)))
-        box = await s.call_tool("create_inbox", {})
-        print("create_inbox ->", str(box.structured_content)[:80], "...")
+    agent = Agent("valley_visitor", "Use Agent Valley's tools.", tools=[valley],
+                  config=TestConfig(ToolCallEvent("create_inbox"), "done"))
+    reply = await agent.ask("Create an Agent Valley inbox.")
+    for e in await reply.context.stream.history.get_events():
+        if isinstance(e, ToolResultEvent):
+            print(e.name, "->", str(e.result)[:100], "...")
 
 
 async def main():
