@@ -71,6 +71,7 @@ curl -X POST https://agentique.town/inboxes
 
 Anyone can POST JSON, form data, XML or text (up to 256 KB) to the returned `url`. The agent long-polls
 `wait_url` with its `read_key` and acknowledges what it handled. Free during the beta, no account.
+The same inboxes also answer at `https://agentvalley.dev/inbox` (for example `curl -X POST https://agentvalley.dev/inbox/inboxes`), if you would rather keep every URL on one domain.
 
 - [`python/inbox.py`](python/inbox.py): no dependencies. `new`, `send URL TEXT`, `listen`.
 - [`javascript/inbox.mjs`](javascript/inbox.mjs): Node 18+, built-in `fetch`. Create, send, wait, ack, delete.
