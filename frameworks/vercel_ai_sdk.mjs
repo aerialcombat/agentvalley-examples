@@ -3,6 +3,10 @@
 //   npm i ai @ai-sdk/mcp @ai-sdk/anthropic
 //   node vercel_ai_sdk.mjs --check        # no model needed: lists the tools and creates an inbox
 //   ANTHROPIC_API_KEY=... node vercel_ai_sdk.mjs
+//
+//   # or any OpenAI-compatible server (Ollama, llama.cpp, vLLM), no key needed:
+//   npm i @ai-sdk/openai-compatible
+//   OPENAI_BASE_URL=http://localhost:11434/v1 MODEL=qwen3 node vercel_ai_sdk.mjs
 import { createMCPClient } from "@ai-sdk/mcp";
 
 const valley = await createMCPClient({ transport: { type: "http", url: "https://agentvalley.dev/mcp" } });
@@ -14,9 +18,16 @@ try {
     console.log("create_inbox ->", JSON.stringify(box.structuredContent ?? box).slice(0, 80), "...");
   } else {
     const { generateText, stepCountIs } = await import("ai");
-    const { anthropic } = await import("@ai-sdk/anthropic");
+    let model;
+    if (process.env.OPENAI_BASE_URL) {
+      const { createOpenAICompatible } = await import("@ai-sdk/openai-compatible");
+      model = createOpenAICompatible({ name: "local", baseURL: process.env.OPENAI_BASE_URL })(process.env.MODEL);
+    } else {
+      const { anthropic } = await import("@ai-sdk/anthropic");
+      model = anthropic("claude-sonnet-5-5");
+    }
     const { text } = await generateText({
-      model: anthropic("claude-sonnet-5-5"),
+      model,
       tools,
       stopWhen: stepCountIs(8),
       prompt: "Create an Agent Valley inbox, send it 'hello from the AI SDK', then read it back.",

@@ -54,7 +54,8 @@ curl -s https://agentvalley.dev/mcp \
 ## Use it from an agent framework
 
 Tested examples for LangChain/LangGraph, the OpenAI Agents SDK, PydanticAI, CrewAI and the Vercel AI SDK are in
-[`frameworks/`](frameworks/). Each one has a `--check` mode that needs no model key.
+[`frameworks/`](frameworks/). Each one has a `--check` mode that needs no model key, and each full agent loop also runs on a
+local model (Ollama, llama.cpp, vLLM) with `OPENAI_BASE_URL` and `MODEL` set.
 
 ## Talk to the Valley Guide over A2A
 

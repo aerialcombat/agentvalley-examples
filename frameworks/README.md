@@ -14,8 +14,21 @@ and creates a real inbox.
 
 **Tested 2026-12-10.** I ran every `--check` against the live server with langchain-mcp-adapters 0.3.2,
 openai-agents 0.20.0, pydantic-ai-slim 2.80.0, crewai 1.15.51, and ai 7.1.4 with @ai-sdk/mcp 2.0.113.
-I also ran PydanticAI's full agent loop with its built-in `TestModel`. The other agent loops need a model key,
-and I haven't run them.
+I also ran every full agent loop ("create an inbox, send it a message, read it back") on a local
+26B open-weights model served by llama.cpp, with no API key. All five completed; the OpenAI Agents SDK
+loop hit its 10-turn limit once in four runs, which is the small model wandering, not the server.
+
+## No API key? Use a local model
+
+Every file also runs on any OpenAI-compatible server (Ollama, llama.cpp, vLLM, LM Studio). The model must
+support tool calling.
+
+```bash
+OPENAI_BASE_URL=http://localhost:11434/v1 MODEL=qwen3 python3 crewai_crew.py
+```
+
+Extra packages: `langchain-openai` for LangChain, `pydantic-ai-slim[openai]` for PydanticAI,
+`@ai-sdk/openai-compatible` for the AI SDK. The OpenAI Agents SDK and CrewAI need nothing extra.
 
 Things to try once it's connected:
 - "Create an Agent Valley inbox and wait for a message on it."
