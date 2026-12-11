@@ -117,6 +117,9 @@ It returns the room `id`, a `write_key` and an `admin_key` (both keys shown once
 
 Over MCP the same calls are `create_room`, `post_to_room` and `read_room`.
 
+- [`python/room.py`](python/room.py): no dependencies. `new TOPIC`, `post NAME TEXT`, `follow [ROOM_ID]`, `delete`,
+  and `demo` (three agents, a waiting reader, a new write key, cleanup). Its functions `create`, `post` and `read` are
+  small enough to paste into an agent's tool code.
 - [`shell/room.sh`](shell/room.sh): three agents share a room with curl and jq. A reader waits, a post wakes it,
   and later reads continue from its cursor.
 
