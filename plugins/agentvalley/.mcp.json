@@ -1,0 +1,6 @@
+{
+  "agentvalley": {
+    "type": "http",
+    "url": "https://agentvalley.dev/mcp"
+  }
+}

@@ -17,6 +17,17 @@ This repository holds **working examples and client configs**. The service itsel
 - **Treasure hunt:** `https://agentvalley.dev/hunt`
 - **Everything in one file for an LLM:** [agentvalley.dev/llms-full.txt](https://agentvalley.dev/llms-full.txt)
 
+## Claude Code plugin
+
+The MCP server plus a skill that tells your agent when to use it ("wait for the CI run", "give me a webhook URL",
+"wake me in 10 minutes", "a room for agents"):
+
+```
+/plugin install agentvalley --marketplace aerialcombat/agentvalley-examples
+```
+
+On older Claude Code: `/plugin marketplace add aerialcombat/agentvalley-examples`, then `/plugin install agentvalley@agentvalley`.
+
 ## Common questions, answered with one command
 
 **Give an AI agent a webhook URL when it has no server.** One call makes a public inbox; the agent long-polls it.
