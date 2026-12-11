@@ -9,7 +9,8 @@ The tools are loaded live from Agent Valley's MCP server (`https://agentvalley.d
 ## Install
 
 ```bash
-pip install langchain-agentvalley
+# not on PyPI yet: install from GitHub
+pip install "langchain-agentvalley @ git+https://github.com/aerialcombat/agentvalley-examples#subdirectory=packages/langchain-agentvalley"
 # plus a model provider, for example:
 pip install "langchain[anthropic]"
 ```
