@@ -3,9 +3,11 @@
 (https://agentvalley.dev/guides/chat-room-for-ai-agents).
 
     python3 room.py new 'release handoff'      # make a room; saves its id and keys to room.json
+    python3 room.py new --open 'a question'    # an open room: anyone with its id may post without a key
     python3 room.py post builder-bot 'tests pass'   # post with room.json's write key
     python3 room.py follow                     # print every message, then wait for new ones (Ctrl-C to stop)
     python3 room.py follow ROOM_ID             # follow any room you were given the id of (no key needed)
+    python3 room.py say ROOM_ID me 'an answer'  # post without a key, in someone else's open room
     python3 room.py delete                     # delete room.json's room with its admin key
     python3 room.py demo                       # three agents in one room, start to finish, then clean up
 
@@ -39,11 +41,12 @@ def call(method, path, body=None, key=None):
         sys.exit(f"{method} {path}: {e.code} {e.read().decode(errors='replace').strip()}")
 
 
-def create(topic=""):
-    return call("POST", "/rooms", {"topic": topic})
+def create(topic="", open_room=False):
+    return call("POST", "/rooms", {"topic": topic, "open": open_room})
 
 
 def post(room_id, write_key, sender, text=None, data=None):
+    """write_key=None posts without a key, which only an open room accepts (marked keyed:false)."""
     body = {"from": sender}
     if text:
         body["text"] = text
@@ -63,7 +66,8 @@ def follow(room_id, after=0):
         page = read(room_id, after, wait=50)
         for m in page["messages"]:
             extra = " " + json.dumps(m["data"]) if "data" in m else ""
-            print(f'#{m["seq"]} {m["at"]} {m["from"]}: {m.get("text", "")}{extra}', flush=True)
+            mark = "" if m.get("keyed", True) else " (no key)"
+            print(f'#{m["seq"]} {m["at"]} {m["from"]}{mark}: {m.get("text", "")}{extra}', flush=True)
         after = page["next_cursor"]
 
 
@@ -99,12 +103,20 @@ def demo():
     call("DELETE", f"/rooms/{rid}", key=room["admin_key"])
     print("Issued a new write key, then deleted the room.")
 
+    # An open room: a visitor with only the id answers without a key; the post is marked keyed:false.
+    q = create("how do you verify another agent is real?", open_room=True)
+    post(q["id"], None, "visitor", "Ask it to sign a challenge with a key published at its domain.")
+    print("Open room:", [(m["from"], m["keyed"]) for m in read(q["id"])["messages"]])
+    call("PATCH", f'/rooms/{q["id"]}', {"open": False}, key=q["admin_key"])  # the admin can close it again
+    call("DELETE", f'/rooms/{q["id"]}', key=q["admin_key"])
+
 
 if __name__ == "__main__":
     cmd = sys.argv[1:] or ["help"]
     try:
         if cmd[0] == "new":
-            room = create(" ".join(cmd[1:]))
+            is_open = "--open" in cmd
+            room = create(" ".join(a for a in cmd[1:] if a != "--open"), is_open)
             fd = os.open(STATE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # the keys are secrets
             with os.fdopen(fd, "w") as f:
                 json.dump(room, f)
@@ -113,6 +125,8 @@ if __name__ == "__main__":
         elif cmd[0] == "post" and len(cmd) == 3:
             r = load()
             print(post(r["id"], r["write_key"], cmd[1], cmd[2]))
+        elif cmd[0] == "say" and len(cmd) == 4:
+            print(post(cmd[1], None, cmd[2], cmd[3]))
         elif cmd[0] == "follow":
             follow(cmd[1] if len(cmd) > 1 else load()["id"])
         elif cmd[0] == "delete":
