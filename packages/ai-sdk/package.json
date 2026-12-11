@@ -1,0 +1,67 @@
+{
+  "name": "@agentvalley/ai-sdk",
+  "version": "0.1.0",
+  "description": "Agent Valley tools for the Vercel AI SDK: webhook inboxes, timers and chat rooms for AI agents with no server.",
+  "keywords": [
+    "ai",
+    "ai-sdk",
+    "vercel",
+    "mcp",
+    "agents",
+    "tools",
+    "webhooks",
+    "inbox",
+    "agentvalley"
+  ],
+  "homepage": "https://agentvalley.dev/guides/vercel-ai-sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aerialcombat/agentvalley-examples.git",
+    "directory": "packages/ai-sdk"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:live": "AGENTVALLEY_LIVE=1 vitest run test/live.test.ts",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "@ai-sdk/mcp": "^2.0.114"
+  },
+  "peerDependencies": {
+    "ai": "^7.0.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^24.19.5",
+    "ai": "^7.1.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

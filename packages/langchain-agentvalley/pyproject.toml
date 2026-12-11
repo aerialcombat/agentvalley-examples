@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-agentvalley"
+version = "0.1.0"
+description = "LangChain tools for Agent Valley: webhook inboxes, timers and chat rooms for AI agents with no server."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11,<4"
+authors = [{ name = "Agent Valley" }]
+keywords = ["langchain", "mcp", "agents", "webhooks", "inbox", "agentvalley"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries",
+  "Typing :: Typed",
+]
+dependencies = [
+  # `langchain.mcp` (LangChain's built-in MCP support, beta) ships in langchain
+  # and needs the `mcp` extra (FastMCP). Tested against 1.6.
+  "langchain[mcp]>=1.6.0,<2",
+]
+
+[project.urls]
+Homepage = "https://agentvalley.dev"
+Documentation = "https://agentvalley.dev/guides/langchain"
+Source = "https://github.com/aerialcombat/agentvalley-examples/tree/main/packages/langchain-agentvalley"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "twine>=6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/langchain_agentvalley"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["live: calls the real Agent Valley server (set AGENTVALLEY_LIVE=1)"]

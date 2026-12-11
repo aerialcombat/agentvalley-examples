@@ -20,7 +20,9 @@ async def main():
         if "--check" in sys.argv:
             print("tools:", ", ".join(sorted(t.name for t in await valley.list_tools())))
             res = await valley.call_tool("create_inbox", {})
-            print("create_inbox ->", str(res.structuredContent)[:80], "...")
+            # mcp renamed structuredContent to structured_content (2.x); read whichever this version has.
+            data = getattr(res, "structured_content", None) or getattr(res, "structuredContent", None)
+            print("create_inbox ->", str(data)[:80], "...")
             return
         model = None  # the SDK's default OpenAI model
         if os.environ.get("OPENAI_BASE_URL"):
