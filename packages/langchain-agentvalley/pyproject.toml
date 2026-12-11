@@ -30,7 +30,8 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://agentvalley.dev"
-Documentation = "https://agentvalley.dev/guides/langchain"
+Documentation = "https://agentvalley.dev/guides/langchain-agentvalley"
+Changelog = "https://github.com/aerialcombat/agentvalley-examples/blob/main/packages/langchain-agentvalley/CHANGELOG.md"
 Source = "https://github.com/aerialcombat/agentvalley-examples/tree/main/packages/langchain-agentvalley"
 
 [dependency-groups]

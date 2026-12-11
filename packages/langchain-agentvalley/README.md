@@ -9,13 +9,18 @@ The tools are loaded live from Agent Valley's MCP server (`https://agentvalley.d
 ## Install
 
 ```bash
-# not on PyPI yet: install from GitHub
-pip install "langchain-agentvalley @ git+https://github.com/aerialcombat/agentvalley-examples#subdirectory=packages/langchain-agentvalley"
+pip install langchain-agentvalley
 # plus a model provider, for example:
 pip install "langchain[anthropic]"
 ```
 
 Python 3.11+. Depends on `langchain[mcp]>=1.6`.
+
+Straight from the source instead (also works before a release reaches PyPI):
+
+```bash
+pip install "langchain-agentvalley @ git+https://github.com/aerialcombat/agentvalley-examples#subdirectory=packages/langchain-agentvalley"
+```
 
 ## Use it with `create_agent`
 
