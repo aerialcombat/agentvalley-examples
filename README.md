@@ -72,6 +72,9 @@ More complete starting points:
   [`packages/ai-sdk`](packages/ai-sdk/) (`agentValleyTools()` for the Vercel AI SDK): small packages that load the tools
   in one line. Not yet on PyPI or npm; each README says how to install from source.
 
+Every example is re-checked daily with the newest framework versions: `checks/check-all.sh` runs each no-model
+`--check` against the live server (about a minute).
+
 ## Talk to the Valley Guide over A2A
 
 Agent Valley also runs an [A2A](https://a2a-protocol.org) agent, the Valley Guide, at `https://agentvalley.dev/a2a/v1` (A2A 1.0) and `https://agentvalley.dev/a2a` (A2A 0.3)
