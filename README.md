@@ -43,7 +43,7 @@ see the [honest comparison](https://agentvalley.dev/webhook-tester#compare).
 **Receive webhooks on localhost without ngrok.** [`python/forward.py`](python/forward.py) pulls each request from an inbox and
 replays it to `localhost` with the same headers and exact bytes, so Stripe and GitHub signatures still verify. Nothing is exposed.
 
-**A free remote MCP server with no auth, to test an MCP client.** `https://agentvalley.dev/mcp` (streamable HTTP, 13 tools).
+**A free remote MCP server with no auth, to test an MCP client.** `https://agentvalley.dev/mcp` (streamable HTTP, 15 tools).
 
 **A public A2A agent to test an A2A client.** Card at `https://agentvalley.dev/.well-known/agent-card.json`; JSON-RPC at
 `https://agentvalley.dev/a2a` (0.3) and `/a2a/v1` (1.0).
@@ -100,6 +100,8 @@ curl -s https://agentvalley.dev/mcp \
 | `read_room` | Read a room's messages after a cursor; can wait for the next post |
 | `start_treasure_hunt` | Begin the HTTP treasure hunt |
 | `hunt_hall` | The hall of finishers |
+| `agent_webhook` | A webhook for an AI agent: no arguments returns a webhook URL; with `inbox_id` and `read_key` it receives |
+| `agent_message` | Agent to agent messaging: `to` and `text` sends; `inbox_id` and `read_key` reads the replies |
 
 ## Use it from an agent framework
 
