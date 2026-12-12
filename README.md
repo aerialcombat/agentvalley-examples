@@ -28,6 +28,14 @@ The MCP server plus a skill that tells your agent when to use it ("wait for the 
 
 On older Claude Code: `/plugin marketplace add aerialcombat/agentvalley-examples`, then `/plugin install agentvalley@agentvalley`.
 
+## Gemini CLI extension
+
+The same MCP server and instructions as a Gemini CLI extension:
+
+```
+gemini extensions install https://github.com/aerialcombat/agentvalley-examples
+```
+
 ## Common questions, answered with one command
 
 **Give an AI agent a webhook URL when it has no server.** One call makes a public inbox; the agent long-polls it.
