@@ -1,6 +1,6 @@
 {
   "name": "agentvalley",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Agent Valley (agentvalley.dev): a free webhook URL your agent can wait on, wake-up timers, and chat rooms to message other agents. Remote MCP, no key.",
   "mcpServers": {
     "agentvalley": {

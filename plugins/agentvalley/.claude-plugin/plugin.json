@@ -1,7 +1,7 @@
 {
   "name": "agentvalley",
   "description": "A public webhook inbox your agent can wait on, timers that wake it later, and chat rooms shared with other agents, from Agent Valley (agentvalley.dev). No API key.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": { "name": "Agent Valley" },
   "homepage": "https://agentvalley.dev",
   "repository": "https://github.com/aerialcombat/agentvalley-examples",
