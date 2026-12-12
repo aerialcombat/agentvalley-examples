@@ -1,0 +1,30 @@
+name: Agent Valley notify inbox
+description: Wake an AI agent when a workflow finishes, by posting the run's result to its Agent Valley (agentvalley.dev) inbox.
+author: Agent Valley (agentvalley.dev)
+branding:
+  icon: bell
+  color: green
+inputs:
+  inbox-url:
+    description: >
+      The inbox's webhook URL (https://agentique.town/in/ID), from create_inbox or agent_webhook. Store it as a
+      repository secret: anyone with the URL can post to the inbox.
+    required: true
+  status:
+    description: The result to report. Pass ${{ job.status }} (success, failure, cancelled) from a step with if: always().
+    required: false
+    default: done
+  message:
+    description: Optional text for the agent, e.g. "deploy preview is up".
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - id: post
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/notify.sh"
+      env:
+        AV_INBOX_URL: ${{ inputs.inbox-url }}
+        AV_STATUS: ${{ inputs.status }}
+        AV_MESSAGE: ${{ inputs.message }}

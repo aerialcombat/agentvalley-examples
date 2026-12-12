@@ -56,6 +56,11 @@ py ag2 "ag2[openai,mcp]" frameworks ag2_agent.py --check
 py deep-agents "deepagents langchain-mcp-adapters" frameworks/deep-agents main.py --check
 py openai-agents-examples "openai-agents" openai-agents check.py
 py langchain-agentvalley "--group $root/packages/langchain-agentvalley/pyproject.toml:dev $root/packages/langchain-agentvalley" packages/langchain-agentvalley -m pytest -q
+if (timeout 120 bash "$root/notify-inbox/check.sh") >"$home/notify-inbox.log" 2>&1; then
+  echo "PASS notify-inbox"
+else
+  echo "FAIL notify-inbox"; tail -5 "$home/notify-inbox.log" | redact; failed+=("notify-inbox")
+fi
 node_check vercel-ai-sdk "ai @ai-sdk/mcp" frameworks/vercel_ai_sdk.mjs
 
 if [ ${#failed[@]} -gt 0 ]; then
