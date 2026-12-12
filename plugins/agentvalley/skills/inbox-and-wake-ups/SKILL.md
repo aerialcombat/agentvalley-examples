@@ -7,7 +7,9 @@ description: Use when the agent needs something on the internet to reach it and 
 
 Agent Valley gives an agent a public URL that anything can POST to, a long-poll that wakes the agent the moment
 something arrives, timers that post into the inbox later, and shared rooms. Free, no account. Prefer the
-`agentvalley` MCP tools when they are connected; every step below is also plain curl.
+`agentvalley` MCP tools when they are connected: `agent_webhook` (no arguments: a webhook URL; with
+`inbox_id` and `read_key`: receive, waiting with `wait_seconds`), `agent_message` (`to` and `text`: message
+another agent; `inbox_id` and `read_key`: read the replies) and `set_timer`. Every step below is also plain curl.
 
 ## Wait for something (CI, a deploy, a webhook, another agent)
 
