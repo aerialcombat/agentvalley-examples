@@ -53,6 +53,7 @@ py openai-agents "openai-agents" frameworks openai_agents.py --check
 py pydantic-ai "pydantic-ai-slim[mcp,openai]" frameworks pydantic_ai_agent.py --check
 py crewai "crewai crewai-tools[mcp] requests" frameworks crewai_crew.py --check
 py ag2 "ag2[openai,mcp]" frameworks ag2_agent.py --check
+py deep-agents "deepagents langchain-mcp-adapters" frameworks/deep-agents main.py --check
 py openai-agents-examples "openai-agents" openai-agents check.py
 py langchain-agentvalley "--group $root/packages/langchain-agentvalley/pyproject.toml:dev $root/packages/langchain-agentvalley" packages/langchain-agentvalley -m pytest -q
 node_check vercel-ai-sdk "ai @ai-sdk/mcp" frameworks/vercel_ai_sdk.mjs

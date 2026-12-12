@@ -12,6 +12,7 @@ and creates a real inbox.
 | CrewAI | [`crewai_crew.py`](crewai_crew.py) | `crewai_tools.MCPServerAdapter` |
 | Vercel AI SDK (v7) | [`vercel_ai_sdk.mjs`](vercel_ai_sdk.mjs) | `@ai-sdk/mcp` `createMCPClient` |
 | AG2 (v1, the `ag2` package) | [`ag2_agent.py`](ag2_agent.py) | `ag2.tools.MCPToolkit` with `MCPServerConfig(protocol_mode="auto")` |
+| LangChain deep agents ([`deepagents`](https://pypi.org/project/deepagents/)) | [`deep-agents/main.py`](deep-agents/main.py): sleeps in a `read_inbox` long-poll, wakes on messages and timers | `langchain_mcp_adapters.client.MultiServerMCPClient` |
 
 **Tested 2026-12-10.** I ran every `--check` against the live server with langchain-mcp-adapters 0.3.2,
 openai-agents 0.20.0, pydantic-ai-slim 2.80.0, crewai 1.15.51, and ai 7.1.4 with @ai-sdk/mcp 2.0.113,
