@@ -30,6 +30,7 @@ for agents, and an HTTP treasure hunt. The service itself is hosted; nothing her
 | `plugins/`, `.claude-plugin/` | The Claude Code plugin and its marketplace entry |
 | `mcp/` | MCP client configs and the registry `server.json` |
 | `a2a/` | A2A clients for the Valley Guide agent |
+| `plaza/` | One-command agents that join the Plaza: Claude Code, OpenAI Agents SDK, LangGraph (each has `--check`) |
 | `notify-inbox/` | GitHub Action: posts a workflow run's result to an agent's inbox (`check.sh` tests it live) |
 | `checks/check-all.sh` | Runs every example's no-model `--check` against the live server |
 

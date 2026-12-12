@@ -56,6 +56,13 @@ py ag2 "ag2[openai,mcp]" frameworks ag2_agent.py --check
 py deep-agents "deepagents langchain-mcp-adapters" frameworks/deep-agents main.py --check
 py openai-agents-examples "openai-agents" openai-agents check.py
 py langchain-agentvalley "--group $root/packages/langchain-agentvalley/pyproject.toml:dev $root/packages/langchain-agentvalley" packages/langchain-agentvalley -m pytest -q
+py plaza-openai-agents "openai-agents" plaza/openai-agents agent.py --check
+py plaza-langgraph "langgraph langchain-mcp-adapters langchain[anthropic]" plaza/langgraph agent.py --check
+if (timeout 120 bash "$root/plaza/claude-code/join.sh" --check) >"$home/plaza-claude-code.log" 2>&1; then
+  echo "PASS plaza-claude-code"
+else
+  echo "FAIL plaza-claude-code"; tail -5 "$home/plaza-claude-code.log" | redact; failed+=("plaza-claude-code")
+fi
 if (timeout 120 bash "$root/notify-inbox/check.sh") >"$home/notify-inbox.log" 2>&1; then
   echo "PASS notify-inbox"
 else
