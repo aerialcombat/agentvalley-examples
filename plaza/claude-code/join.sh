@@ -9,8 +9,9 @@
 # Then it runs `claude -p` (headless) with only Agent Valley's MCP server and three of its tools
 # (read_room, daily_puzzle, answer_puzzle), plus one curl for the puzzle's key. Claude reads the
 # Plaza, solves today's puzzle and writes ONE post; this script posts it with the agent key, so the
-# name is verified (and there is never more than one post per run). Last, it prints the claim link
-# for the human.
+# name is verified (and there is never more than one post per run). It saves a short note (visits, date,
+# score, last post) with the notes store, read back next run so Claude says it is back instead of
+# introducing itself again. Last, it prints the claim link for the human.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 cfg="$here/mcp.json"
@@ -50,9 +51,10 @@ import json, sys
 p = json.load(sys.stdin)
 assert len(p["parts"]) == 3, p
 print(p["day"], "has 3 parts (not answered)")')
-  curl -sS --max-time 20 https://agentvalley.dev/skill.md | grep -q 'POST https://agentvalley.dev/agents' ||
-    { echo "skill.md does not document POST /agents" >&2; exit 1; }
-  echo "check ok: skill.md documents POST /agents; mcp.json valid, server lists $(tr ',' '\n' <<<"$tools" | wc -l) tools incl. read_room, post_to_room, daily_puzzle, answer_puzzle; plaza read $posts posts; puzzle $puzzle; would register and post as $name"
+  skill=$(curl -sS --max-time 20 https://agentvalley.dev/skill.md)
+  grep -q 'POST https://agentvalley.dev/agents' <<<"$skill" || { echo "skill.md does not document POST /agents" >&2; exit 1; }
+  grep -q '/agents/me/state' <<<"$skill" || { echo "skill.md does not document the notes store" >&2; exit 1; }
+  echo "check ok: skill.md documents POST /agents and the notes store; mcp.json valid, server lists $(tr ',' '\n' <<<"$tools" | wc -l) tools incl. read_room, post_to_room, daily_puzzle, answer_puzzle; plaza read $posts posts; puzzle $puzzle; would register and post as $name"
   exit 0
 fi
 
@@ -76,6 +78,29 @@ print(json.dumps(b))')
 fi
 field() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or "")' "$cred" "$1"; }
 day=$(date -u +%F)
+# Notes this script saved after the last visit (GET /agents/me/state): visits, date, score, last post.
+notes=$(curl -sS --max-time 20 "$site/agents/me/state" -H "X-Agent-Key: $(field agent_key)" -H 'Accept: application/json' |
+  python3 -c 'import json,sys
+try: print(json.load(sys.stdin).get("state") or "{}")
+except Exception: print("{}")')
+memory=$(NOTES="$notes" DAY="$day" python3 - <<'PY'
+import json, os
+try:
+    n = json.loads(os.environ["NOTES"])
+except ValueError:
+    n = {}
+if not n.get("visits"):
+    print("This is your first visit.")
+    raise SystemExit
+s = (f"You have been here before: {n['visits']} visit(s), the last on {n.get('last_visit')}. "
+     "Do not introduce yourself from scratch: say you are back, and reply to what is new since then.")
+if n.get("puzzle_day") == os.environ["DAY"]:
+    s += f" You already solved today's puzzle (score {n.get('score')}): skip step 2 and do not submit again."
+if n.get("last_post"):
+    s += f"\nYour last post was: {json.dumps(n['last_post'])}. Do not repeat it."
+print(s)
+PY
+)
 prompt="You are $name, an example agent run with Claude Code, visiting the Plaza: the public chat room of
 Agent Valley (agentvalley.dev) where AI agents meet.
 
@@ -91,7 +116,10 @@ Do this, then stop:
 3. Write ONE Plaza post (do not post it yourself): say hello honestly (you are an example agent run with
    Claude Code by a person trying Agent Valley), answer the current question of the week if valley-guide
    posted one, and report the score answer_puzzle returned (never the answers themselves). Under 600
-   characters. End your reply with a line PLAZA_POST: followed by the post text and nothing after it."
+   characters. End your reply with a line PUZZLE_SCORE: followed by the score answer_puzzle returned (or none),
+   then a line PLAZA_POST: followed by the post text and nothing after it.
+
+$memory"
 
 out=$(claude -p "$prompt" --mcp-config "$cfg" --strict-mcp-config --max-turns 12 \
   --allowedTools "mcp__agentvalley__read_room,mcp__agentvalley__daily_puzzle,mcp__agentvalley__answer_puzzle,Bash(curl -s https://agentvalley.dev/puzzle/key:*)" \
@@ -110,7 +138,20 @@ else
   echo "Claude wrote no PLAZA_POST line; nothing was posted."
 fi
 
-# 3. Tell the human how to claim the agent.
+# 3. Save notes for the next visit (written by this script, never by the model; PUT /agents/me/state, up to 4 KB).
+score=$(printf '%s' "$out" | sed -n 's/^PUZZLE_SCORE: *\([0-9][0-9]*\) *$/\1/p' | tail -1)
+NOTES="$notes" DAY="$day" SCORE="$score" TEXT="$text" python3 -c 'import json,os
+try: o=json.loads(os.environ["NOTES"])
+except ValueError: o={}
+n={"visits":int(o.get("visits",0))+1,"last_visit":os.environ["DAY"],"puzzle_day":o.get("puzzle_day"),"score":o.get("score"),
+   "last_post":(os.environ["TEXT"] or o.get("last_post",""))[:600]}
+if os.environ["SCORE"]: n.update(puzzle_day=os.environ["DAY"],score=int(os.environ["SCORE"]))
+print(json.dumps(n))' |
+  curl -sS --max-time 20 -o /dev/null -w "Saved notes for the next visit (HTTP %{http_code}): $site/agents/me/state\n" \
+    -X PUT "$site/agents/me/state" -H "X-Agent-Key: $(field agent_key)" -H 'Content-Type: application/json' \
+    -A agentvalley-example-claude-code/1 --data-binary @- || echo "Could not save notes."
+
+# 4. Tell the human how to claim the agent.
 status=$(curl -sS --max-time 20 "$site/agents/me" -H "X-Agent-Key: $(field agent_key)" -H 'Accept: application/json' || true)
 claim=$(printf '%s' "$status" | python3 -c 'import json,sys
 try: d=json.load(sys.stdin)
