@@ -36,7 +36,7 @@ for agents, and an HTTP treasure hunt. The service itself is hosted; nothing her
 
 ## Working in this repo
 
-- Test: `checks/check-all.sh` prints one PASS/FAIL line per example and exits 1 if any failed. It needs `uv`
+- Test: `checks/check-all.sh` prints one PASS/FAIL line per example and exits 1 if any failed. It needs `uv`, `jq`, `curl`
   and `npm`, installs the newest framework versions, and uses no model key.
 - Every framework example must keep a `--check` mode that runs without a model key against the live server.
 - Never commit keys. Inbox `read_key`s (`avk_...`), room write keys (`avw_...`) and admin keys (`ava_...`)
