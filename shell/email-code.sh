@@ -41,7 +41,10 @@ else
   else
     inbox=$(curl -fsS --max-time 20 -X POST "$B/inboxes")
     mkdir -p "$(dirname "$state")"
-    printf '%s\n' "$inbox" >"$state"
+    # Written whole and moved into place, so a later run never reads a half-written state.
+    tmp=$(mktemp "${state}.XXXXXX")
+    printf '%s\n' "$inbox" >"$tmp"
+    mv -f "$tmp" "$state"
   fi
 fi
 id=$(jq -r .id <<<"$inbox")
@@ -65,8 +68,11 @@ fi
 # /wait answers as soon as something arrives, or after 50 seconds with nothing.
 # Only the mail server stores method SMTP, so a webhook cannot pose as an email.
 # The server picks the codes and links out of each email, the likeliest first.
+# Every page costs a round, whatever the server answers: a page that always
+# says "more" cannot keep this loop going.
 after= mail= arrived=
 while [ "$rounds" -gt 0 ]; do
+  rounds=$((rounds - 1))
   page=$(auth "$B/inboxes/$id/wait?timeout=50${after:+&after=$after}")
   after=$(jq -r .next_cursor <<<"$page")
   emails=$(jq -c '[.messages[] | select(.request.method == "SMTP") | (.request.body | fromjson) + {seq, received_at}]' <<<"$page")
@@ -86,7 +92,6 @@ while [ "$rounds" -gt 0 ]; do
   # "more": further messages are waiting. Read them before deciding, so the newest wins.
   [ "$(jq .more <<<"$page")" != true ] || continue
   [ -z "$mail" ] || break
-  rounds=$((rounds - 1))
 done
 if [ -z "$mail" ]; then
   echo "no code or verification link yet; run again to keep waiting"
