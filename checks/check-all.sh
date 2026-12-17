@@ -68,6 +68,12 @@ if (timeout 120 bash "$root/notify-inbox/check.sh") >"$home/notify-inbox.log" 2>
 else
   echo "FAIL notify-inbox"; tail -5 "$home/notify-inbox.log" | redact; failed+=("notify-inbox")
 fi
+# Two rounds of a 50-second wait plus sending the test mail: 240 so a slow day is not a fail.
+if (timeout 240 bash "$root/shell/email-code.sh" --check) >"$home/email-code.log" 2>&1; then
+  echo "PASS email-code"
+else
+  echo "FAIL email-code"; tail -5 "$home/email-code.log" | redact; failed+=("email-code")
+fi
 node_check vercel-ai-sdk "ai @ai-sdk/mcp" frameworks/vercel_ai_sdk.mjs
 
 if [ ${#failed[@]} -gt 0 ]; then
